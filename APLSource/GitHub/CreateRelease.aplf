@@ -1,4 +1,4 @@
- r←{x}CreateRelease y;cfg;list;ind;buff;version;base;source;notes;first;next;files;types;qdmx;problem;indent;invalid;collectedAssets;ref2Proj;pkgFilename;pkgConfig;distFolder
+ r←{x}CreateRelease y;cfg;list;ind;buff;version;base;source;notes;first;next;files;types;qdmx;problem;indent;invalid;collectedAssets;ref2Proj;pkgFilename;pkgConfig;distFolder;subName
 ⍝ Collects everything a GitHub release needs, and returns it in a namespace.
 ⍝ **Nothing is sent to GitHub**: this function only collects.\\
 ⍝ `⍵` is either a ref to an open Cider project or `⍬`, in which case the function
@@ -55,8 +55,7 @@
  :Else
      r.missing,←⊂'apl-package.json (there is none)'
  :EndIf
- version←''
- source←''
+ version←source←''
  :If ⎕NULL≢pkgConfig
      version←{⍵↑⍨¯1+⍵⍳'+'}pkgConfig.version     ⍝ Drop any build metadata ("0.19.0+64")
      r.version←version
@@ -64,6 +63,19 @@
      r.releaseTitle←'Version ',version          ⍝ A default; ⍺ may well know better
      r.prerelease←'-'∊version                   ⍝ "0.19.0-beta-1" and such
      source←pkgConfig.source
+ :ElseIf 0<ref2Proj.⎕NC subName←{⍵↓⍨⍵⍳'.'}⍕ref2Proj
+ :AndIf 3=ref2Proj.⎕NC subName,'.Version'       ⍝ My convention
+     buff←ref2Proj⍎subName,'.Version'
+     :If 2=≡buff
+         version←{⍵↑⍨¯1+⍵⍳'+'}2⊃buff            ⍝ Drop any build metadata ("0.19.0+64")2⊃buff
+     :Else
+         version←{⍵↑⍨¯1+⍵⍳'+'}buff              ⍝ Drop any build metadata ("0.19.0+64")2⊃buff
+     :EndIf
+     r.version←version
+     r.tag←'v',version
+     r.prerelease←'-'∊version                   ⍝ "0.19.0-beta-1" and such
+     r.releaseTitle←'Version ',version          ⍝ A default; ⍺ may well know better
+     source←'APLSource/',subName
  :Else
      r.missing,←⊂'version, tag and release title'
  :EndIf
@@ -93,7 +105,7 @@
                  ⍝ The project's own function names, so that the notes can mark them
                  ⍝ up too: no pattern can tell "Assert" from "Dyalog" by its looks.
                  (files types)←(0 1)⎕NINFO⍠1⊢r.projectHome,'/',source,'/*'
-                 buff←{2⊃⎕NPARTS ⍵}¨(2=types)/files      ⍝ Files only: a folder is no function
+                 buff←{2⊃⎕NPARTS ⍵}¨(2=types)/files ⍝ Files only: a folder is no function
                  r.body←buff BacktickAPLCode r.body
              :EndIf
          :ElseIf version≡base
@@ -115,8 +127,8 @@
  :If ⎕NEXISTS distFolder
      :Trap (~DEBUG)/19 22                       ⍝ The folder is there but unreadable
          (files types)←(0 1)⎕NINFO⍠1⊢distFolder,'/*'
-         files←(2=types)/files                          ⍝ Files only: a folder is no asset
-         files←{⊃,/1↓⎕NPARTS ⍵}¨files                   ⍝ Just the names, not the paths
+         files←(2=types)/files                  ⍝ Files only: a folder is no asset
+         files←{⊃,/1↓⎕NPARTS ⍵}¨files           ⍝ Just the names, not the paths
          ⍝ Relative to the project: shorter to read, and easier to amend by hand
          r.assets←(⊂cfg.CIDER.distributionFolder,'/'),¨files
      :Else
@@ -136,7 +148,7 @@
          ⍝ The NAME on the left, not the ref: with a ref this is a DOMAIN ERROR
          ⍝ ("Invalid left argument") in 18.2 and 19.0, and the package goes back
          ⍝ to 18.2. The name form does the same thing in every version.
-         'r'⎕NS x                              ⍝ What the caller said rules the day
+         'r'⎕NS x                               ⍝ What the caller said rules the day
      :Else
          'The left argument must be a simple text vector or a namespace'Assert(1≥≡x)∧' '=1↑0⍴,x
          r.releaseTitle←,x
