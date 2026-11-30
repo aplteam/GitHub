@@ -1,16 +1,10 @@
- {r}←PrintReleaseCommand parms;notes;cmd;item;buff
-⍝ Takes what `CreateRelease` collected and prints the `gh` command that would create
-⍝ the release on GitHub.\\
-⍝ **Nothing is executed and nothing is sent to GitHub**: the command is printed for you
-⍝ to check and then run yourself.\\
+ cmd←CompileGH_Command parms;notes;cmd;item;buff
+⍝ Takes what `CreateRelease` collected and returns the `gh` command that would create the release on GitHub.\\
 ⍝ The release notes are written to a temporary file which the command refers to, because
 ⍝ passing several lines of Markdown on a command line is asking for trouble.\\
 ⍝ Assets are taken relative to `projectHome`, unless they are absolute already.\\
 ⍝ Note that `gh` creates the tag if it does not exist yet.\\
-⍝ Returns the command as a shy result, so that it can be captured.
  'Right argument must be a namespace'Assert 9=⎕NC'parms'
-⍝ What could not be collected is reported first: when something essential is among it
-⍝ the checks below signal, and then this report is the only explanation you get.
  :If 0<≢parms.missing
      ⎕←'*** Not collected:'
      :For item :In parms.missing
@@ -45,6 +39,4 @@
      buff←(⊂parms.projectHome){(':'∊2↑⍵)∨'/'=⊃⍵:⍵ ⋄ ⍺,'/',⍵}¨parms.assets
      cmd,←⊃,/(⊂' "'),¨buff,¨⊂'"'
  :EndIf
- ⎕←cmd
- r←cmd
 ⍝Done

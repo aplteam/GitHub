@@ -1,4 +1,4 @@
- r←Run(Cmd Args);parms;list;ind
+ r←Run(Cmd Args);parms;list;ind;GH
  r←0 0⍴''
  :Select ⎕C Cmd
  :Case ⎕C'ListRepos'
@@ -104,7 +104,7 @@
      parms.raw←0 Args.Switch'raw'
      r←ReportAllIssues parms
  :Case ⎕C'CreateRelease'
-     parms←CreateRelease ⍬
+     parms←CreateRelease''Args.Switch'source'
      :If Args.Switch'raw'
          r←parms
      :Else
@@ -117,9 +117,14 @@
              :EndIf
              parms.assets←parms.assets[,ind]   ⍝ "," so that one file stays a vector
          :EndIf
+         GH←CompileGH_Command parms
+         :If Args.Switch'print'
          ⍝ Prints it. Its shy result must NOT be returned, or the user command
          ⍝ framework would put the very same command on display a second time.
-         PrintReleaseCommand parms
+             ⎕←GH
+         :Else
+             {{}(#.⎕NS'').(⎕ED⍠('ReadOnly' 1)&{'ed'}ed←⍵)}GH
+         :EndIf
      :EndIf
  :Case ⎕C'Version'
      r←↑('GitHub'Version)('GitHubAPIv3'GitHubAPIv3.Version)

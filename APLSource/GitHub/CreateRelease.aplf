@@ -1,6 +1,6 @@
  r←{x}CreateRelease y;cfg;list;ind;buff;version;base;source;notes;first;next;files;types;qdmx;problem;indent;invalid;collectedAssets;ref2Proj;pkgFilename;pkgConfig;distFolder;subName
 ⍝ Collects everything a GitHub release needs, and returns it in a namespace.
-⍝ **Nothing is sent to GitHub**: this function only collects.\\
+⍝ Nothing is sent to GitHub: this function only collects.\\
 ⍝ `⍵` is either a ref to an open Cider project or `⍬`, in which case the function
 ⍝ establishes the project itself: the only open one, or the one the user selects.\\
 ⍝ The optional `⍺` overrules whatever was collected, and is one of:
@@ -17,6 +17,7 @@
 ⍝
 ⍝ Whatever could not be collected is listed in `r.missing`.
  r←CreateReleaseParms
+ source←''
  :If 9=⎕NC'y'
      ref2Proj←y
  :Else
@@ -30,6 +31,7 @@
          'Cancelled by user'Assert ¯1≢ind
          ref2Proj←⍎ind⊃list
      :EndIf
+     source←y
  :EndIf
  'The project has no "CiderConfig"'Assert 0<ref2Proj.⎕NC'CiderConfig'
  cfg←ref2Proj.CiderConfig
@@ -38,7 +40,7 @@
 ⍝ --- From the Cider config
  (r.owner r.repo problem)←SplitProjectUrl cfg.CIDER.project_url
  :If 0<≢problem
-     r.missing,←⊂'owner and repo: ',problem
+     r.missing,←⊂'Could not establish "owner" and "repo": ',problem
  :EndIf
 
 ⍝ --- From the package config file, if there is one
@@ -55,14 +57,16 @@
  :Else
      r.missing,←⊂'apl-package.json (there is none)'
  :EndIf
- version←source←''
+ version←''
  :If ⎕NULL≢pkgConfig
      version←{⍵↑⍨¯1+⍵⍳'+'}pkgConfig.version     ⍝ Drop any build metadata ("0.19.0+64")
      r.version←version
      r.tag←'v',version
      r.releaseTitle←'Version ',version          ⍝ A default; ⍺ may well know better
      r.prerelease←'-'∊version                   ⍝ "0.19.0-beta-1" and such
-     source←pkgConfig.source
+     :If 0=≢source
+         source←pkgConfig.source
+     :EndIf
  :ElseIf 0<ref2Proj.⎕NC subName←{⍵↓⍨⍵⍳'.'}⍕ref2Proj
  :AndIf 3=ref2Proj.⎕NC subName,'.Version'       ⍝ My convention
      buff←ref2Proj⍎subName,'.Version'
@@ -75,7 +79,9 @@
      r.tag←'v',version
      r.prerelease←'-'∊version                   ⍝ "0.19.0-beta-1" and such
      r.releaseTitle←'Version ',version          ⍝ A default; ⍺ may well know better
-     source←'APLSource/',subName
+     :If 0=≢source
+         source←'APLSource/',subName
+     :EndIf
  :Else
      r.missing,←⊂'version, tag and release title'
  :EndIf

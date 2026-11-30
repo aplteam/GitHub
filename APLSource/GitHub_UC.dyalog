@@ -40,7 +40,7 @@
      
       c←⎕NS ⍬
       c.(Group Name)←'GitHub' 'CreateRelease'
-      c.Parse←'-raw'
+      c.Parse←'-raw -print -source='
       c.Desc←'Prints the "gh" command that would create a release for the current project'
       r,←c
      
