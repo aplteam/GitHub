@@ -1,4 +1,4 @@
- r←Run(Cmd Args);parms;list;ind;GH
+  r←Run(Cmd Args);parms;list;ind;GH
  r←0 0⍴''
  :Select ⎕C Cmd
  :Case ⎕C'ListRepos'
@@ -63,7 +63,7 @@
          :AndIf 9=⎕SE.⎕NC'Cider'
              list←{⍵[;1]}⎕SE.Cider.ListOpenProjects 0
              :If 1=≢list
-                 parms.(owner repo)←¯2↑'/'(≠⊆⊢)(⍎⊃list).CiderConfig.CIDER.project_url
+                 parms.(owner repo)←2↑2↓'/'(≠⊆⊢)(⍎⊃list).CiderConfig.CIDER.project_url
              :ElseIf 1<≢list
                  parms.owner←⊃¯2↑'/'(≠⊆⊢)(⍎1⊃list).CiderConfig.CIDER.project_url
                  list←{⊃¯1↑'.'(≠⊆⊢)⍵}¨list

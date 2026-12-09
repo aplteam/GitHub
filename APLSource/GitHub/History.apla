@@ -1,9 +1,10 @@
 (
- '* 1.1.0 ⋄ 2026-11-30  '
+ '* 1.1.0 ⋄ 2026-12-09 '
  '  * ]CreateRelease can now etract infor from a non-package project as well.'
  '  * By default, ]CreateRelease now opens an edit window with the command. it created. '
  '  * ]CreateRelease now has a -print flag: prints the command to ⎕SE.'
  '  * CreateRelease provided a confusing error message in case of a missing project URL'
+ '  * `]GiTHUB.GoToGitHub` got it wrong when Cider''s projectURL had more details'
  '* 1.0.0 ⋄ 2026-09-20'
  '  * User command ]CreateRelease added: it prints the "gh" command for a release'
  '  * API: CreateRelease, CreateReleaseParms and PrintReleaseCommand added'
