@@ -71,9 +71,9 @@
  :AndIf 3=ref2Proj.⎕NC subName,'.Version'       ⍝ My convention
      buff←ref2Proj⍎subName,'.Version'
      :If 2=≡buff
-         version←{⍵↑⍨¯1+⍵⍳'+'}2⊃buff            ⍝ Drop any build metadata ("0.19.0+64")2⊃buff
+         version←{⍵↑⍨¯1+⍵⍳'+'}2⊃buff            ⍝ Drop any build metadata ("0.19.0+64")
      :Else
-         version←{⍵↑⍨¯1+⍵⍳'+'}buff              ⍝ Drop any build metadata ("0.19.0+64")2⊃buff
+         version←{⍵↑⍨¯1+⍵⍳'+'}buff              ⍝ Drop any build metadata ("0.19.0+64")
      :EndIf
      r.version←version
      r.tag←'v',version
