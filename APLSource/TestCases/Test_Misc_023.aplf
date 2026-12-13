@@ -1,0 +1,14 @@
+ R←Test_Misc_023(stopFlag batchFlag);⎕TRAP;name;txt
+⍝ Level-1 help (]cmd -??) must not be empty for any user command.
+⍝ For `Version` it is the same as level-0 help, because there is nothing more to say.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ :For name :In GetUserCommands
+     txt←1 ##.GitHub.Help name
+     →T.PassesIf 0<≢txt
+ :EndFor
+ →T.PassesIf(0 ##.GitHub.Help'Version')≡1 ##.GitHub.Help'Version'
+
+ R←T._OK
+⍝Done

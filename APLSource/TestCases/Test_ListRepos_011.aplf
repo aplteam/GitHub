@@ -1,0 +1,22 @@
+ R←Test_ListRepos_011(stopFlag batchFlag);⎕TRAP;rc;msg;stop;cfgFilename;data
+⍝ ]GitHub.ListRepos -permanent creates the configuration file when there is none yet.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ cfgFilename←##.GitHub.GetConfigFilename
+ :If ⎕NEXISTS cfgFilename
+     {}##.GitHub.FilesAndDirs.DeleteFile cfgFilename
+ :EndIf
+
+ stop←0
+ (rc msg data)←stop UCMD'ListRepos ''aplteam'' -permanent'
+ →T.GoToTidyUp rc≠0
+ →T.GoToTidyUp~⎕NEXISTS cfgFilename
+ data←⎕JSON⍠('Dialect' 'JSON5')⊣⊃⎕NGET cfgFilename
+ →T.GoToTidyUp'aplteam'≢data.owner
+
+ R←T._OK
+
+∆TidyUp:
+ {}##.GitHub.FilesAndDirs.DeleteFile cfgFilename
+⍝Done

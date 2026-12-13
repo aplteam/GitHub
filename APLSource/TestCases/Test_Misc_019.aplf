@@ -1,0 +1,51 @@
+ R←Test_Misc_019(stopFlag batchFlag);⎕TRAP;proj;folder;parms;prefix
+⍝ CreateRelease lists in "missing" whatever it cannot collect, and says why.
+⍝ A stub project in a temporary folder is used, and the files in it are changed step by step.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ folder←##.GitHub.FilesAndDirs.GetTempSubDir'Test_Misc_019'
+ proj←⎕NS''
+ proj.CiderConfig←⎕NS''
+ proj.CiderConfig.HOME←folder
+ proj.CiderConfig.CIDER←⎕NS''
+ proj.CiderConfig.CIDER.project_url←''
+ proj.CiderConfig.CIDER.distributionFolder←'Dist'
+
+ ⍝ An empty folder: nothing at all can be collected
+ parms←##.GitHub.CreateRelease proj
+ →T.GoToTidyUp~(⊂'Could not establish "owner" and "repo": There is no project URL')∊parms.missing
+ →T.GoToTidyUp~(⊂'apl-package.json (there is none)')∊parms.missing
+ →T.GoToTidyUp~(⊂'version, tag and release title')∊parms.missing
+ →T.GoToTidyUp~(⊂'release notes (no History to take them from)')∊parms.missing
+ →T.GoToTidyUp~(⊂'assets (there is no file in "Dist")')∊parms.missing
+
+ ⍝ A package config file that is not JSON5
+ (⊂'{ version: ')⎕NPUT(folder,'/apl-package.json')1
+ parms←##.GitHub.CreateRelease proj
+ prefix←'apl-package.json cannot be parsed: '
+ →T.GoToTidyUp~∨/(⊂prefix)≡¨(≢prefix)↑¨parms.missing
+
+ ⍝ A History without an entry for this version
+ (⊂'{ version: "9.9.9", source: "src" }')⎕NPUT(folder,'/apl-package.json')1
+ 3 ⎕MKDIR folder,'/src'
+ (⊂'(''* 1.0.0 ⋄ 2026-01-01'' ''  * Something'')')⎕NPUT(folder,'/src/History.apla')1
+ parms←##.GitHub.CreateRelease proj
+ →T.GoToTidyUp~(⊂'release notes (no entry for 9.9.9 in History)')∊parms.missing
+
+ ⍝ A pre-release: neither its own entry nor one for its base version
+ (⊂'{ version: "9.9.9-beta-1", source: "src" }')⎕NPUT(folder,'/apl-package.json')1
+ parms←##.GitHub.CreateRelease proj
+ →T.GoToTidyUp~(⊂'release notes (no entry for 9.9.9-beta-1 or 9.9.9 in History)')∊parms.missing
+
+ ⍝ A History that cannot be executed
+ (⊂'NoSuchFunctionAnywhere 42')⎕NPUT(folder,'/src/History.apla')1
+ parms←##.GitHub.CreateRelease proj
+ prefix←'release notes (History cannot be read: '
+ →T.GoToTidyUp~∨/(⊂prefix)≡¨(≢prefix)↑¨parms.missing
+
+ R←T._OK
+
+∆TidyUp:
+ {}##.GitHub.FilesAndDirs.RmDirByForce folder
+⍝Done

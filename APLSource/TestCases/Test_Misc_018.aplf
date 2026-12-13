@@ -1,0 +1,39 @@
+ R←Test_Misc_018(stopFlag batchFlag);⎕TRAP;parms;cmd;notes;marker
+⍝ CompileGH_Command writes the release notes to a file and adds --prerelease and --target when asked to.
+⍝ Everything is made up, so nothing is collected and nothing is sent anywhere.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ parms←⎕NS''
+ parms.owner←'aplteam'
+ parms.repo←'TestRepo'
+ parms.tag←'v9.9.9-beta-1'
+ parms.releaseTitle←'Version 9.9.9-beta-1'
+ parms.body←'* First change' '* Second change'
+ parms.projectHome←'C:/nonsense'
+ parms.assets←⍬
+ parms.draft←0
+ parms.prerelease←1
+ parms.target←'main'
+ parms.missing←,⊂'assets (made up for this test)'   ⍝ Printed to the session
+
+ cmd←##.GitHub.CompileGH_Command parms
+ marker←'--notes-file "'
+ notes←''
+ :If ∨/marker⍷cmd
+     notes←{⍵↑⍨¯1+⍵⍳'"'}cmd↓⍨(≢marker)+¯1+⊃⍸marker⍷cmd
+ :EndIf
+ →T.GoToTidyUp 0=≢notes
+ →T.GoToTidyUp~⎕NEXISTS notes
+ →T.GoToTidyUp parms.body≢⊃⎕NGET notes 1
+ →T.GoToTidyUp~∨/' --prerelease'⍷cmd
+ →T.GoToTidyUp~∨/' --target "main"'⍷cmd
+ →T.GoToTidyUp∨/'--draft'⍷cmd
+
+ R←T._OK
+
+∆TidyUp:
+ :If 0<≢notes
+     {}##.GitHub.FilesAndDirs.DeleteFile notes
+ :EndIf
+⍝Done

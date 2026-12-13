@@ -1,0 +1,29 @@
+ R←Test_Misc_017(stopFlag batchFlag);⎕TRAP;rows;names;expected
+⍝ BacktickAPLCode marks up user commands, flags and the given names as code, and nothing else.
+⍝ Fixed rows, so that the outcome does not depend on what History happens to say.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ rows←⊂'* ]ReportAllIssues accepts -filename= now'                      ⍝ A word ends the command
+ rows,←⊂'* ]ListIssues -html -verbose produced no HTML at all'           ⍝ Flags go with the command
+ rows,←⊂'* ]ListRepos honours -sort=issues without -verbose'
+ rows,←⊂'* To list the issues of all repos use ]GitHub.ReportAllIssues.' ⍝ Full stop stays outside
+ rows,←⊂'* `]GoToGitHub -x` got it wrong'                                ⍝ Already marked up
+ rows,←⊂'* API: CreateRelease and CreateReleaseParms added; Dyalog unchanged'
+ rows,←⊂'* -? and -?? show help'
+ names←'CreateRelease' 'CreateReleaseParms'
+
+ expected←⊂'* `]ReportAllIssues` accepts `-filename=` now'
+ expected,←⊂'* `]ListIssues -html -verbose` produced no HTML at all'
+ expected,←⊂'* `]ListRepos` honours `-sort=issues` without `-verbose`'
+ expected,←⊂'* To list the issues of all repos use `]GitHub.ReportAllIssues`.'
+ expected,←⊂'* `]GoToGitHub -x` got it wrong'
+ expected,←⊂'* API: `CreateRelease` and `CreateReleaseParms` added; Dyalog unchanged'
+ expected,←⊂'* `-?` and `-??` show help'
+ →T.PassesIf expected≡names ##.GitHub.BacktickAPLCode rows
+
+ ⍝ Without names, plain names are left alone:
+ →T.PassesIf rows[,6]≡##.GitHub.BacktickAPLCode rows[,6]
+
+ R←T._OK
+⍝Done

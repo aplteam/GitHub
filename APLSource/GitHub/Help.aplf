@@ -18,7 +18,7 @@
      :EndSelect
  :Case 1
      :If ≡/⎕C¨cmd'Version'
-         r,←'Returns the version numbers of both ]GitHub and the package GitHubAPIv3.'
+         r←0 Help cmd                   ⍝ There is nothing more to say about it
      :Else
          r←help⍎cmd
      :EndIf

@@ -26,9 +26,9 @@
  →T.PassesIf'To be consumed as a Tatin package, see https://tatin.dev'≡⊃⌽parms.body
  ⍝ The indentation History carries must be gone, or Markdown sees a code block:
  →T.PassesIf'* '≡2↑⊃parms.body
- ⍝ …and the user commands and flags in it must be marked up as code:
- →T.PassesIf∨/'`]ReportAllIssues`'⍷⊃,/parms.body,¨⊂' '
- →T.PassesIf∨/'`-filename=`'⍷⊃,/parms.body,¨⊂' '
+ ⍝ …and the user commands in it must be marked up as code. What the notes say depends on
+ ⍝ History, so this checks only that no user command is left unmarked:
+ →T.PassesIf 0=≢'(?<!`)\][A-Za-z]'⎕S 0⊣parms.body
  ⍝ Whatever assets there are must be relative to the project, never absolute:
  →T.PassesIf~∨/{(':'∊2↑⍵)∨'/'=⊃⍵}¨parms.assets
 

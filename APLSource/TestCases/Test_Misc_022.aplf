@@ -1,0 +1,65 @@
+ R←Test_Misc_022(stopFlag batchFlag);⎕TRAP;A;ns;parms;msg;qdmx;folder;proj;cmd
+⍝ The covers in `API` pass their arguments on and return the result of the function behind them.
+⍝ `GoToGitHub` is left out because it opens a browser. Nothing is sent to GitHub.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+ A←##.GitHub.API
+ folder←''
+
+ parms←A.CreateReleaseParms
+ →T.GoToTidyUp 9≠⎕NC'parms'
+
+ ⍝ An empty owner is refused before anything is sent to GitHub
+ ns←⎕NS''
+ ns.(owner repo accessToken)←'' 'TestRepo' ''
+ ns.(verbose html issues forks collapse raw)←1 0 1 0 0 1
+ ns.(sort filename assignees)←'' '' ''
+ msg←''
+ :Trap 11                           ⍝ Not gated on stopFlag: catching this IS the test
+     {}A.ListRepos ns
+ :Else
+     qdmx←⎕DMX
+     msg←qdmx.EM
+ :EndTrap
+ →T.GoToTidyUp'There is no owner'≢msg
+ msg←''
+ :Trap 11                           ⍝ Not gated on stopFlag: catching this IS the test
+     {}A.ListIssues ns
+ :Else
+     qdmx←⎕DMX
+     msg←qdmx.EM
+ :EndTrap
+ →T.GoToTidyUp'There is no owner'≢msg
+ msg←''
+ :Trap 11                           ⍝ Not gated on stopFlag: catching this IS the test
+     {}A.ReportAllIssues ns
+ :Else
+     qdmx←⎕DMX
+     msg←qdmx.EM
+ :EndTrap
+ →T.GoToTidyUp'There is no owner'≢msg
+
+ ⍝ A stub project in an empty folder: CreateRelease collects nothing and says so
+ folder←##.GitHub.FilesAndDirs.GetTempSubDir'Test_Misc_022'
+ proj←⎕NS''
+ proj.CiderConfig←⎕NS''
+ proj.CiderConfig.HOME←folder
+ proj.CiderConfig.CIDER←⎕NS''
+ proj.CiderConfig.CIDER.project_url←''
+ proj.CiderConfig.CIDER.distributionFolder←'Dist'
+ parms←A.CreateRelease proj
+ →T.GoToTidyUp~(⊂'apl-package.json (there is none)')∊parms.missing
+
+ ⍝ No release notes, so PrintReleaseCommand creates no file
+ parms.(owner repo tag releaseTitle)←'aplteam' 'TestRepo' 'v9.9.9' 'Version 9.9.9'
+ parms.(body assets missing)←⍬ ⍬ ⍬
+ cmd←A.PrintReleaseCommand parms    ⍝ Prints the command to the session
+ →T.GoToTidyUp~∨/'gh release create "v9.9.9"'⍷cmd
+
+ R←T._OK
+
+∆TidyUp:
+ :If 0<≢folder
+     {}##.GitHub.FilesAndDirs.RmDirByForce folder
+ :EndIf
+⍝Done
