@@ -1,0 +1,8 @@
+ {r}←PrintReleaseCommand parms
+⍝ Takes what `CreateRelease` collected and prints the `gh` command that would create
+⍝ the release on GitHub. Returns that command as a shy result.\\
+⍝ **Nothing is executed and nothing is sent to GitHub**: the command is printed for you
+⍝ to check and then run yourself.
+ r←CompileGH_Command parms
+ ⎕←r
+⍝Done
