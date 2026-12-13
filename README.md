@@ -111,14 +111,14 @@ The open issues of one repository:
 
 ```
       ]GitHub.ListIssues aplteam tatin -verbose
- No.  Title                      Label(s)    Creator   Created at  ≢⍝  Assignees
- ---  -----                      --------    -------   ----------  --  ---------
- 198  Tatin user command ...                 dyavc     2024-07-30   2
- 196  ListPackages: Add  ...  enhancement    aplteam   2024-07-03
- 192  Consider switching ...  enhancement    aplteam   2024-06-05   1
- 190  ]UpdateTatin should ... enhancement    aplteam   2024-03-26   1  doe,smith
+ No.  Label(s)     Creator  Created at  ≢⍝  Assignees  Title
+ ---  --------     -------  ----------  --  ---------  -----
+ 198               dyavc    2024-07-30   2             Tatin user command ...
+ 196  enhancement  aplteam  2024-07-03                 ListPackages: Add ...
+ 192  enhancement  aplteam  2024-06-05   1             Consider switching ...
+ 190  enhancement  aplteam  2024-03-26   1  doe,smith  ]UpdateTatin should ...
  ...
-  70  Add sorting to the ...  enhancement     aplteam   2021-11-01
+  70  enhancement  aplteam  2021-11-01                 Add sorting to the ...
 ```
 
 </details>
@@ -147,6 +147,8 @@ owner into one HTML report:
 The filename is returned; by default it is a temporary file, and `-filename=` chooses your own.
 `-raw` hands you the data instead of a report, and `-assignees=` filters exactly as above, which
 makes `]GitHub.ReportAllIssues aplteam -assignees=me` a fair answer to "what is on my plate?".
+
+Only public repositories are covered, and forks are left out. All issues are found with a single search, and GitHub's search delivers no more than 1,000 results: an owner with more open issues than that gets an error rather than an incomplete report.
 
 ### Jump to GitHub
 

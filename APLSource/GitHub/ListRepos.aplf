@@ -1,12 +1,7 @@
  r←ListRepos parms;G;list;qdmx;alph
 ⍝
  alph←↑'ABCDEFGHIJKLMNOPQRSTUVWXYZ' 'abcdefghijklmnopqrstuvwxyz'
- :Trap 11
-     G←⎕NEW GitHubAPIv3(,⊂parms.owner)
-     G.personal_access_token←parms.accessToken
- :Else
-     0 Assert⍨'Owner <',parms.owner,'> is unknown'
- :EndTrap
+ G←parms.accessToken NewGitHubAPI parms.owner
  :Trap 11
      list←G.GetAllRepos
  :Else

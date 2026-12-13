@@ -1,0 +1,40 @@
+ R←Test_Misc_020(stopFlag batchFlag);⎕TRAP;ns;msg;qdmx
+⍝ ListRepos, ListIssues and ReportAllIssues refuse an empty owner with "There is no owner".
+⍝ They used to report it as "Owner <> is unknown". Nothing is sent to GitHub.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ ns←⎕NS''
+ ns.(owner repo accessToken)←'' 'TestRepo' ''
+ ns.(verbose html issues forks collapse raw)←1 0 1 0 0 1
+ ns.(sort filename assignees)←'' '' ''
+
+ msg←''
+ :Trap 11                           ⍝ Not gated on stopFlag: catching this IS the test
+     {}##.GitHub.ListRepos ns
+ :Else
+     qdmx←⎕DMX
+     msg←qdmx.EM
+ :EndTrap
+ →T.PassesIf'There is no owner'≡msg
+
+ msg←''
+ :Trap 11                           ⍝ Not gated on stopFlag: catching this IS the test
+     {}##.GitHub.ListIssues ns
+ :Else
+     qdmx←⎕DMX
+     msg←qdmx.EM
+ :EndTrap
+ →T.PassesIf'There is no owner'≡msg
+
+ msg←''
+ :Trap 11                           ⍝ Not gated on stopFlag: catching this IS the test
+     {}##.GitHub.ReportAllIssues ns
+ :Else
+     qdmx←⎕DMX
+     msg←qdmx.EM
+ :EndTrap
+ →T.PassesIf'There is no owner'≡msg
+
+ R←T._OK
+⍝Done

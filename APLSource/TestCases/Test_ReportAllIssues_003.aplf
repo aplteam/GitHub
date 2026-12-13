@@ -1,4 +1,4 @@
- R←Test_ReportAllIssues_003(stopFlag batchFlag);⎕TRAP;stop;rc;msg;data;cfgFilename
+ R←Test_ReportAllIssues_003(stopFlag batchFlag);⎕TRAP;stop;rc;msg;data;cfgFilename;col
 ⍝ Exercise ]GitHub.ReportAllIssues with -assignees= and -raw
  ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
  R←T._Failed
@@ -10,8 +10,10 @@
  stop←0
  (rc msg data)←stop UCMD'ReportAllIssues -assignees=aplteam -raw'
  →T.GoToTidyUp rc≠0
- data←↑,[1]/2↓¨((≢data)⍴0 1)/,data
- →T.GoToTidyUp~0∧.<≢¨⊢/data
+ data←((≢data)⍴0 1)/,data
+ col←(1⌷⊃data)⍳⊂'Assignees'
+ data←↑,[1]/2↓¨data
+ →T.GoToTidyUp~0∧.<≢¨data[;col]
 
  R←T._OK
 

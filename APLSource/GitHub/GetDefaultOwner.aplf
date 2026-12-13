@@ -3,5 +3,7 @@
  ('There is no default owner defined in ',configFilename)Assert ⎕NEXISTS configFilename
  data←⊃⎕NGET configFilename
  data←⎕JSON⍠('Dialect' 'JSON5')⊣data
+ ('There is no default owner defined in ',configFilename)Assert 0<data.⎕NC'owner'
  r←data.owner
+ ('The default owner in ',configFilename,' is empty')Assert 0<≢r
 ⍝Done

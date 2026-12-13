@@ -1,47 +1,40 @@
- r←ReportAllIssues ns_;G;list;qdmx;i;parms;html;ns;repo;repos;noOf;buff;data
- :Trap 11
-     G←⎕NEW GitHubAPIv3(,⊂ns_.owner)
-     G.personal_access_token←ns_.accessToken
- :Else
-     0 Assert⍨'Owner <',ns_.owner,'> is unknown'
- :EndTrap
+ r←ReportAllIssues ns_;G;parms;repos;issues;i;data;counts;repo;list;buff
+⍝ Reports the open issues of all repos of `ns_.owner`, forks excluded: as an HTML file, or with `ns_.raw` as data.\
+⍝ All issues are found with a single search. `ListRepos` is asked only for the names of the repos: that drops the
+⍝ issues of forks, and it reports an owner that does not exist, which the search would answer with "Validation Failed".
+ G←ns_.accessToken NewGitHubAPI ns_.owner
  parms←⎕NS''
- parms.verbose←1
- parms.issues←1
- parms.sort←''
+ parms.verbose←0
+ parms.issues←0
+ parms.sort←'name'
  parms.forks←0
  parms.owner←ns_.owner
- parms.accessToken←G.personal_access_token
- repos←(¯2↓2↓ListRepos parms)[;1 2]
+ parms.accessToken←ns_.accessToken
+ repos←2↓,ListRepos parms                ⍝ Drop the two header lines
+ issues←G.SearchIssues ⍬
+ :If 0<≢issues
+     issues←(issues.repository_name∊repos)/issues      ⍝ Drop the issues of forks
+ :EndIf
+ i←⎕NS''
  data←''
- ns←⎕NS''
- ns.owner←ns_.owner
- ns.accessToken←G.personal_access_token
- ns.verbose←1
- ns.html←0
- ns.filename←''
- ns.comments←0
- ns.collapse←0
- ns.assignees←ns_.assignees
- :For repo noOf :In ↓repos[;1 2]
-     ns.repo←repo
-     :Trap 11
-         list←G.GetAllIssues ns.repo
-     :Else
-         qdmx←⎕DMX
-         qdmx.EM Assert 0
-     :EndTrap
-     :If 0<≢list
-         i←⎕NS''
-         i.(number title labels creator created_at comments assignees)←⍳7
-         buff←i ListIssues_CollectData_Verbose list
-         :If 0<≢ns.assignees
-             buff←(1 1,∨/¨(⊂{∨/'∨,'∊⍵:(~⍵∊',∨')⊆⍵ ⋄ ⊂⍵}ns.assignees)∊¨' '~⍨¨{','∊⍵:','(≠⊆⊢)⍵ ⋄ ⊂⍵}¨2↓buff[;i.assignees])⌿buff
+ counts←⍬
+ :If 0<≢issues
+     :For repo :In repos
+         list←(issues.repository_name≡¨⊂repo)/issues
+         :If 0<≢list
+             buff←i ListIssues_CollectData_Verbose list[⍒list.number]      ⍝ Newest first
+             :If 0<≢ns_.assignees
+                 buff←(1 1,ns_.assignees IsAssignedTo 2↓buff[;i.assignees])⌿buff
+             :EndIf
+             :If 2<≢buff                 ⍝ More than the two header lines: some issue matches the assignees
+                 data,←⊂(⊂'*** ',repo,' ***'),⊂buff
+                 counts,←¯2+≢buff
+             :EndIf
          :EndIf
-         data,←(⊂'*** ',repo,' ***'),⊂buff
-     :EndIf
- :EndFor
+     :EndFor
+ :EndIf
  :If 0<≢data
+     data←⊃,/data[⍒counts]               ⍝ The repo with the most issues first
      :If ns_.raw
          r←⍪data
      :Else

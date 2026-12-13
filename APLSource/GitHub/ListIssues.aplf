@@ -1,10 +1,5 @@
  r←ListIssues ns;G;list;qdmx;i;html
- :Trap 11
-     G←⎕NEW GitHubAPIv3(,⊂ns.owner)
-     G.personal_access_token←ns.accessToken
- :Else
-     0 Assert⍨'Owner <',ns.owner,'> is unknown'
- :EndTrap
+ G←ns.accessToken NewGitHubAPI ns.owner
  :Trap 11
      list←G.GetAllIssues ns.repo
  :Else
@@ -20,7 +15,7 @@
          i.(number title labels creator body created_at comments assignees updated_at html_url)←⍳10
          r←i ListIssues_CollectData_HTML list
          :If 0<≢ns.assignees
-             r←(∨/¨(⊂{∨/'∨,'∊⍵:(~⍵∊',∨')⊆⍵ ⋄ ⊂⍵}ns.assignees)∊¨' '~⍨¨{','∊⍵:','(≠⊆⊢)⍵ ⋄ ⊂⍵}¨r[;i.assignees])⌿r
+             r←(ns.assignees IsAssignedTo r[;i.assignees])⌿r
          :EndIf
          :If 0=≢ns.filename
              ns.filename←'.html'FilesAndDirs.GetTempFilename2'IssueList'
@@ -28,10 +23,9 @@
          r←ListIssues_CreateHTML r ns i
      :ElseIf ns.verbose
          i←⎕NS''
-         i.(number title labels creator created_at comments assignees)←⍳7
          r←i ListIssues_CollectData_Verbose list
          :If 0<≢ns.assignees
-             r←(1 1,∨/¨(⊂{∨/'∨,'∊⍵:(~⍵∊',∨')⊆⍵ ⋄ ⊂⍵}ns.assignees)∊¨' '~⍨¨{','∊⍵:','(≠⊆⊢)⍵ ⋄ ⊂⍵}¨2↓r[;i.assignees])⌿r
+             r←(1 1,ns.assignees IsAssignedTo 2↓r[;i.assignees])⌿r
          :EndIf
      :Else
          r←↑list.(number title)

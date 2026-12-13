@@ -1,0 +1,33 @@
+ R←Test_Misc_021(stopFlag batchFlag);⎕TRAP;cfgFilename;msg;qdmx
+⍝ GetDefaultOwner says so when the configuration file defines no owner, or an empty one.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ cfgFilename←##.GitHub.GetConfigFilename
+ 'Create!'##.GitHub.FilesAndDirs.CheckPath ##.GitHub.GetPathToConfig
+
+ (⊂'{}')⎕NPUT cfgFilename 1
+ msg←''
+ :Trap 11                           ⍝ Not gated on stopFlag: catching this IS the test
+     {}##.GitHub.GetDefaultOwner
+ :Else
+     qdmx←⎕DMX
+     msg←qdmx.EM
+ :EndTrap
+ →T.GoToTidyUp msg≢'There is no default owner defined in ',cfgFilename
+
+ (⊂'{owner: "",}')⎕NPUT cfgFilename 1
+ msg←''
+ :Trap 11                           ⍝ Not gated on stopFlag: catching this IS the test
+     {}##.GitHub.GetDefaultOwner
+ :Else
+     qdmx←⎕DMX
+     msg←qdmx.EM
+ :EndTrap
+ →T.GoToTidyUp msg≢'The default owner in ',cfgFilename,' is empty'
+
+ R←T._OK
+
+∆TidyUp:
+ {}##.GitHub.FilesAndDirs.DeleteFile cfgFilename
+⍝Done

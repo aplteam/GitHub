@@ -1,4 +1,4 @@
- R←Test_ListIssues_010(stopFlag batchFlag);⎕TRAP;rc;msg;stop;data1;data2;data3;data4;data5
+ R←Test_ListIssues_010(stopFlag batchFlag);⎕TRAP;rc;msg;stop;data1;data2;data3;data4;data5;col
 ⍝ Exercise ]GitHub.ListIssues with -verbose and -assignees=
  ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
  R←T._Failed
@@ -6,25 +6,26 @@
  stop←0
  (rc msg data1)←stop UCMD'ListIssues ''aplteam'' ''TestRepo'' -verbose'
  →T.PassesIf rc=0
+ col←data1[1;]⍳⊂'Assignees'
 
  (rc msg data2)←stop UCMD'ListIssues ''aplteam'' ''TestRepo'' -verbose -assignees=aplteam'
  →T.PassesIf rc=0
- →T.PassesIf∧/(⊂⊂'aplteam')∊¨{','(≠⊆⊢)⍵}¨2↓data2[;7]
+ →T.PassesIf∧/(⊂⊂'aplteam')∊¨{','(≠⊆⊢)⍵}¨2↓data2[;col]
  →T.PassesIf≥/≢¨data1 data2
 
  (rc msg data3)←stop UCMD'ListIssues ''aplteam'' ''TestRepo'' -verbose -assignees=max-spencer'
  →T.PassesIf rc=0
- →T.PassesIf∧/(⊂⊂'max-spencer')∊¨{','(≠⊆⊢)⍵}¨2↓data3[;7]
+ →T.PassesIf∧/(⊂⊂'max-spencer')∊¨{','(≠⊆⊢)⍵}¨2↓data3[;col]
  →T.PassesIf≥/≢¨data1 data3
 
  (rc msg data4)←stop UCMD'ListIssues ''aplteam'' ''TestRepo'' -verbose -assignees=aplteam,max-spencer'
  →T.PassesIf rc=0
- →T.PassesIf∧/∨/¨(⊂'aplteam' 'max-spencer')∊¨{','(≠⊆⊢)⍵}¨2↓data4[;7]
+ →T.PassesIf∧/∨/¨(⊂'aplteam' 'max-spencer')∊¨{','(≠⊆⊢)⍵}¨2↓data4[;col]
  →T.PassesIf≥/≢¨data1 data4
 
  (rc msg data5)←stop UCMD'ListIssues ''aplteam'' ''TestRepo'' -verbose -assignees=max-spencer∨aplteam'
  →T.PassesIf rc=0
- →T.PassesIf∧/∨/¨(⊂'aplteam' 'max-spencer')∊¨{','(≠⊆⊢)⍵}¨2↓data5[;7]
+ →T.PassesIf∧/∨/¨(⊂'aplteam' 'max-spencer')∊¨{','(≠⊆⊢)⍵}¨2↓data5[;col]
  →T.PassesIf≥/≢¨data1 data5
 
  R←T._OK

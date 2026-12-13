@@ -1,0 +1,36 @@
+ R←Test_ReportAllIssues_005(stopFlag batchFlag);⎕TRAP;stop;rc;msg;raw;found;ind;repo;parms;repos;G;list;expected
+⍝ ReportAllIssues finds issues with one search; it must report the same issues as GetAllIssues finds repo by repo.
+⍝ It asks GitHub once for every repo with open issues, which still takes a while.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ stop←0
+ (rc msg raw)←stop UCMD'ReportAllIssues aplteam -raw'
+ →T.PassesIf rc=0
+ raw←,raw                           ⍝ Alternates "*** repo ***" and the issue matrix
+ found←''
+ :For ind :In {⍵/⍨(≢⍵)⍴1 0}⍳≢raw
+     repo←4↓¯4↓ind⊃raw
+     found,←(⊂repo,'/'),¨⍕¨(2↓(1+ind)⊃raw)[;1]
+ :EndFor
+
+ parms←⎕NS''
+ parms.(verbose issues sort forks)←0 1 'name' 0    ⍝ issues←1: other repos cannot have an open issue
+ parms.owner←'aplteam'
+ parms.accessToken←##.GitHub.GetAccessToken
+ repos←2↓,##.GitHub.ListRepos parms
+ G←parms.accessToken ##.GitHub.NewGitHubAPI parms.owner
+ expected←''
+ :For repo :In repos
+     list←G.GetAllIssues repo
+     :If 0<≢list
+         expected,←(⊂repo,'/'),¨⍕¨list.number
+     :EndIf
+ :EndFor
+
+ →T.PassesIf 0<≢expected
+ →T.PassesIf∧/expected∊found
+ →T.PassesIf∧/found∊expected
+
+ R←T._OK
+⍝Done

@@ -1,0 +1,12 @@
+ R←Test_ListIssues_007(stopFlag batchFlag);⎕TRAP;stop;rc;msg;data
+⍝ ]GitHub.ListIssues reports a repository that does not exist as unknown (404).
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ stop←0
+ (rc msg data)←stop UCMD'ListIssues aplteam/NoSuchRepositoryAnywhere'
+ →T.PassesIf rc≠0
+ →T.PassesIf∨/'<aplteam/NoSuchRepositoryAnywhere> unknown (404)'⍷∊msg
+
+ R←T._OK
+⍝Done

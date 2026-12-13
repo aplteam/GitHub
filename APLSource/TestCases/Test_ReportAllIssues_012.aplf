@@ -1,0 +1,12 @@
+ R←Test_ReportAllIssues_012(stopFlag batchFlag);⎕TRAP;stop;rc;msg;data
+⍝ Regression test: ReportAllIssues -raw must not return repos in which no issue matches -assignees=.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ stop←0
+ (rc msg data)←stop UCMD'ReportAllIssues aplteam -assignees=no-such-login-at-all -raw'
+ →T.PassesIf rc=0
+ →T.PassesIf'No issues found'≡data
+
+ R←T._OK
+⍝Done

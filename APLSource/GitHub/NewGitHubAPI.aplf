@@ -1,0 +1,7 @@
+ G←accessToken NewGitHubAPI owner
+⍝ Returns an instance of GitHubAPIv3 for `owner`, authenticated with `accessToken`, which may be empty.\\
+⍝ Nothing is sent to GitHub yet, so an owner that does not exist is noticed only by the first request.
+ 'There is no owner'Assert 0<≢owner~' '
+ G←⎕NEW GitHubAPIv3(,⊂owner)
+ G.personal_access_token←accessToken
+⍝Done

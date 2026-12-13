@@ -1,0 +1,10 @@
+ r←assignees IsAssignedTo column;wanted;assigned
+⍝ Returns one Boolean per item of `column`: 1 when that issue is assigned to at least one of `assignees`.
+⍝ `assignees` is a character vector: one login, or several separated by "," or "∨", as in 'doe,smith'.
+⍝ `column` holds one character vector per issue: the logins of its assignees separated by ",", or '' for none.
+ wanted←,assignees                      ⍝ A one-character login may arrive as a scalar
+ wanted←(~wanted∊',∨')⊆wanted
+ assigned←,¨column
+ assigned←(','≠¨assigned)⊆¨assigned
+ r←∨/¨(⊂wanted)∊¨assigned
+⍝Done

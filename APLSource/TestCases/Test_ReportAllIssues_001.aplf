@@ -1,15 +1,33 @@
- R←Test_ReportAllIssues_001(stopFlag batchFlag);⎕TRAP;stop;rc;msg;filename
-⍝ Exercise ]GitHub.ReportAllIssues with just the owner
+ R←Test_ReportAllIssues_001(stopFlag batchFlag);⎕TRAP;rc;msg;stop;raw;data;filename;html;i;name;wanted
+⍝ Exercise ]GitHub.ReportAllIssues with an owner, once with -raw and once with -filename=.
+⍝ This combines what used to be three tests, because every call of ReportAllIssues takes long.
+⍝ Regression checks:
+⍝ * Every repo that has open issues must show up in the report: repos with just one or two
+⍝   of them used to be dropped silently.
+⍝ * -filename= must be accepted and honoured: it was documented and processed but never
+⍝   declared in Parse, so it was rejected with "unknown modifier".
  ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
  R←T._Failed
 
  stop←0
- (rc msg filename)←stop UCMD'ReportAllIssues aplteam'
+ wanted←'.html'##.GitHub.FilesAndDirs.GetTempFilename2'RegressionReport'
+ (rc msg raw)←stop UCMD'ReportAllIssues aplteam -raw'
  →T.GoToTidyUp rc≠0
+ data←,raw                          ⍝ Alternates "*** repo ***" and the issue matrix
+ →T.GoToTidyUp 0=≢data
+
+ (rc msg filename)←stop UCMD'ReportAllIssues aplteam -filename="',wanted,'"'
+ →T.GoToTidyUp rc≠0
+ →T.GoToTidyUp wanted≢filename
  →T.GoToTidyUp~⎕NEXISTS filename
+ html←∊⊃⎕NGET filename 1
+ :For i :In {⍵/⍨(≢⍵)⍴1 0}⍳≢data
+     name←4↓¯4↓i⊃data
+     →T.GoToTidyUp~∨/name⍷html      ⍝ Every repo in the raw data belongs in the report
+ :EndFor
 
  R←T._OK
 
 ∆TidyUp:
- {}##.GitHub.FilesAndDirs.DeleteFile filename
+ {}##.GitHub.FilesAndDirs.DeleteFile wanted
 ⍝Done

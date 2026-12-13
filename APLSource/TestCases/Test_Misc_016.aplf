@@ -1,0 +1,16 @@
+ R←Test_Misc_016(stopFlag batchFlag);⎕TRAP;column
+⍝ IsAssignedTo selects the issues assigned to any of the given logins.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ column←'doe' 'smith,doe' '' 'smithy' 'jones,smith'
+ →T.PassesIf 1 1 0 0 0≡'doe'##.GitHub.IsAssignedTo column
+ →T.PassesIf 0 1 0 0 1≡'smith'##.GitHub.IsAssignedTo column      ⍝ "smithy" is somebody else
+ →T.PassesIf 1 1 0 0 1≡'doe,smith'##.GitHub.IsAssignedTo column
+ →T.PassesIf 1 1 0 0 1≡'doe∨jones'##.GitHub.IsAssignedTo column
+ →T.PassesIf 0 0 0 0 0≡'nobody'##.GitHub.IsAssignedTo column
+ →T.PassesIf ⍬≡'doe'##.GitHub.IsAssignedTo 0⍴⊂''
+ →T.PassesIf 1 1 0≡'x'##.GitHub.IsAssignedTo 'x' 'y,x' 'xy'          ⍝ A scalar login must work too
+
+ R←T._OK
+⍝Done
