@@ -1,9 +1,14 @@
- {r}←GoToGitHub(owner repo);url
-⍝ Opens the homepage of the given repository on GitHub.\\
- r←⍬
- url←'https://github.com/',owner,'/',repo
- :If 'win'≡⎕C APLTreeUtils2.GetOperatingSystem ⍬
-     {}APLTreeUtils2.GoToWebPage url
- :Else
-     ⎕←']Open ',url
+ {r}←{open}GoToGitHub(owner repo)
+⍝ Returns the URL of the given repository on GitHub, or of the owner's home page when `repo` is empty, as a shy result.\
+⍝ Unless the optional left argument `open` is 0, it also opens that page: in the default browser on Windows,
+⍝ elsewhere by printing the command `]Open` with the URL.
+ open←{0<⎕NC ⍵:⍎⍵ ⋄ 1}'open'
+ r←'https://github.com/',owner,(0<≢repo)/'/',repo
+ :If open
+     :If 'win'≡⎕C APLTreeUtils2.GetOperatingSystem ⍬
+         {}APLTreeUtils2.GoToWebPage r
+     :Else
+         ⎕←']Open ',r
+     :EndIf
  :EndIf
+⍝Done

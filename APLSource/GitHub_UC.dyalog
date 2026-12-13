@@ -28,7 +28,7 @@
      
       c←⎕NS''
       c.(Group Name)←'GitHub' 'GoToGitHub'
-      c.Parse←'2s -permanent'
+      c.Parse←'2s -permanent -url'
       c.Desc←'Opens the homepage of the given repository on GitHub'
       r,←c
      

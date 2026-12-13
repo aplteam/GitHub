@@ -157,6 +157,7 @@ Only public repositories are covered, and forks are left out. All issues are fou
       ]GitHub.GoToGitHub aplteam/Tatin           ⍝ Same thing
       ]GitHub.GoToGitHub aplteam/                ⍝ The owner's home page
       ]GitHub.GoToGitHub aplteam/Tatin/issues/1  ⍝ Anything below the repo works too
+      ]GitHub.GoToGitHub aplteam/Tatin -url      ⍝ Returns the URL rather than opening it
 ```
 
 Name no repository at all and the command looks at your open Cider projects: with one open it acts
@@ -292,6 +293,8 @@ namespace:
 
 The variables mean what the flags and modifiers of the corresponding user command mean. All of
 them must be defined; `accessToken` may be an empty vector.
+
+`GoToGitHub` returns the URL it opened as a shy result.
 
 ```apl
       ns←⎕NS''

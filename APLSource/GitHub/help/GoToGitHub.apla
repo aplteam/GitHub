@@ -14,4 +14,8 @@
  ' ]GoToGitHub <owner>/<repo>/issues/1'
  ' ]GoToGitHub <owner> <repo>/issues/1   ⍝ Same'
  ''
+ '-permanent  Saves the given owner in the configuration file. If no owner is specified and'
+ '            this flag is specified then an error is thrown.'
+ '-url        Returns the URL rather than opening it.'
+ ''
 )

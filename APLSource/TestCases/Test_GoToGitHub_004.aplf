@@ -1,24 +1,14 @@
- R←Test_GoToGitHub_004(stopFlag batchFlag);⎕TRAP;rc;msg;stop
-⍝ Exercise ]GitHub.GoToGitHub with owner followed by a slash
+ R←Test_GoToGitHub_004(stopFlag batchFlag);⎕TRAP;rc;msg;stop;url
+⍝ Exercise ]GitHub.GoToGitHub with owner followed by a slash: that is the owner's home page
  ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
  R←T._Failed
 
- :If batchFlag
-     R←T._NoBatchTest
-     :Return
- :EndIf
-
- CommTools.Pause'This test needs you: it will open the homepage of aplteam on GitHub'
-
- CommTools.AddAutomation 'Select' 'SelGo2GitHub_2@Select repository to go to on GitHub:' 'aplteam''s home page on GitHub'
-
  stop←0
- (rc msg)←2↑stop UCMD'GoToGitHub ''aplteam/'''
+ (rc msg url)←stop UCMD'GoToGitHub ''aplteam/'' -url'
  →T.GoToTidyUp rc≠0
+ →T.GoToTidyUp'https://github.com/aplteam'≢url
 
- :If 1 CommTools.YesOrNo'Did https://github.com/aplteam open in your default browser?'
-     R←T._OK
- :EndIf
+ R←T._OK
 
 ∆TidyUp:
- CommTools.Cleanup
+⍝Done

@@ -11,6 +11,7 @@
  '    a configuration file without an owner, or with an empty one, now says so.'
  '  * ]ReportAllIssues finds all issues with a single search instead of asking every repo: much faster.'
  '  * In ]ReportAllIssues and ]ListIssues -verbose the title is now the last column.'
+ '  * ]GoToGitHub has a new flag -url: returns the URL rather than opening it.'
  '* 1.0.0 ⋄ 2026-09-20'
  '  * User command ]CreateRelease added: it prints the "gh" command for a release'
  '  * API: CreateRelease, CreateReleaseParms and PrintReleaseCommand added'

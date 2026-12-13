@@ -1,29 +1,20 @@
- R←Test_GoToGitHub_020(stopFlag batchFlag);⎕TRAP;rc;msg;stop;cfgFilename;json;data
+ R←Test_GoToGitHub_020(stopFlag batchFlag);⎕TRAP;rc;msg;stop;url;cfgFilename;data
 ⍝ Exercise ]GitHub.GoToGitHub with the -permanent flag
  ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
  R←T._Failed
-
- :If batchFlag
-     R←T._NoBatchTest
-     :Return
- :EndIf
 
  cfgFilename←##.GitHub.GetConfigFilename
  'Create!'##.GitHub.FilesAndDirs.CheckPath ##.GitHub.GetPathToConfig
  (⊂'{owner: "firlefanz",}')⎕NPUT cfgFilename 1
 
- CommTools.Pause'This test needs you: it will open the homepage of the Test Repo on GitHub'
-
  stop←0
- (rc msg)←2↑stop UCMD'GoToGitHub ''aplteam'' ''TestRepo'' -permanent'
+ (rc msg url)←stop UCMD'GoToGitHub ''aplteam'' ''TestRepo'' -permanent -url'
  →T.GoToTidyUp rc≠0
- json←⊃⎕NGET cfgFilename
- data←⎕JSON⍠('Dialect' 'JSON5')⊣json
+ →T.GoToTidyUp'https://github.com/aplteam/TestRepo'≢url
+ data←⎕JSON⍠('Dialect' 'JSON5')⊣⊃⎕NGET cfgFilename
  →T.GoToTidyUp'aplteam'≢data.owner
 
- :If 1 CommTools.YesOrNo'Did https://github.com/aplteam/TestRepo open in your default browser?'
-     R←T._OK
- :EndIf
+ R←T._OK
 
 ∆TidyUp:
  {}##.GitHub.FilesAndDirs.DeleteFile cfgFilename

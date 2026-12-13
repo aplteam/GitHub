@@ -1,4 +1,4 @@
-  r←Run(Cmd Args);parms;list;ind;GH
+  r←Run(Cmd Args);parms;list;ind;GH;url
  r←0 0⍴''
  :Select ⎕C Cmd
  :Case ⎕C'ListRepos'
@@ -52,6 +52,7 @@
  :Case ⎕C'GoToGitHub'
      parms←⎕NS''
      parms.permanent←Args.Switch'permanent'
+     parms.url←Args.Switch'url'
      parms.owner←''Args.Switch'_1'
      parms.repo←''Args.Switch'_2'
      :If '/'∊parms.owner
@@ -85,9 +86,12 @@
      :If parms.permanent
          'You must specify an owner with -permanent'Assert 0<≢parms.owner
      :EndIf
-     GoToGitHub parms.(owner repo)
+     url←(~parms.url)GoToGitHub parms.(owner repo)
      :If parms.permanent
          SaveDefaultOwner parms.owner
+     :EndIf
+     :If parms.url
+         r←url
      :EndIf
  :Case ⎕C'ReportAllIssues'
      parms←⎕NS''
