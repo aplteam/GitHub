@@ -1,7 +1,11 @@
  r←ReportAllIssues ns_;G;parms;repos;issues;i;data;counts;repo;list;buff
 ⍝ Reports the open issues of all repos of `ns_.owner`, forks excluded: as an HTML file, or with `ns_.raw` as data.\
 ⍝ All issues are found with a single search. `ListRepos` is asked only for the names of the repos: that drops the
-⍝ issues of forks, and it reports an owner that does not exist, which the search would answer with "Validation Failed".
+⍝ issues of forks, and it reports an owner that does not exist, which the search would answer with "Validation Failed".\
+⍝ `ns_.width` is the maximum width of the HTML page as a percentage of the browser window.
+ :If ~ns_.raw
+     '-width= must be an integer from 10 to 100'Assert(1=≢,ns_.width)∧∧/(,ns_.width)∊(⍳100)~⍳9
+ :EndIf
  G←ns_.accessToken NewGitHubAPI ns_.owner
  parms←⎕NS''
  parms.verbose←0
@@ -27,6 +31,9 @@
                  buff←(1 1,ns_.assignees IsAssignedTo 2↓buff[;i.assignees])⌿buff
              :EndIf
              :If 2<≢buff                 ⍝ More than the two header lines: some issue matches the assignees
+                 :If ns_.raw
+                     buff←i JoinLabelNames buff
+                 :EndIf
                  data,←⊂(⊂'*** ',repo,' ***'),⊂buff
                  counts,←¯2+≢buff
              :EndIf

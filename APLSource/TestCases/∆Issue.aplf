@@ -1,0 +1,22 @@
+ r←∆Issue(number title labels assignees);refs
+⍝ Returns a namespace shaped like an open issue as GitHub's API delivers it.
+⍝ `labels` and `assignees` are vectors of label names and logins; the creator is always "doe".
+⍝ Empty ones become ⍬, as ⎕JSON makes of an empty array.
+ r←⎕NS''
+ r.(number title body comments)←number title 'Some text' 0
+ r.(created_at updated_at)←⊂'2026-12-01T10:00:00Z'
+ r.html_url←'https://github.com/doe/FooRepo/issues/',⍕number
+ r.user←⎕NS''
+ r.user.login←'doe'
+ r.(labels assignees)←⍬ ⍬
+ :If 0<≢labels
+     refs←⎕NS¨(≢labels)⍴⊂''
+     refs.name←labels
+     r.labels←refs
+ :EndIf
+ :If 0<≢assignees
+     refs←⎕NS¨(≢assignees)⍴⊂''
+     refs.login←assignees
+     r.assignees←refs
+ :EndIf
+⍝Done

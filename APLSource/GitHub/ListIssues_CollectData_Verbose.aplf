@@ -1,13 +1,14 @@
  r←i ListIssues_CollectData_Verbose list
 ⍝ Returns a matrix with two header rows and one row per issue in `list`.
-⍝ The title comes last because it is the column whose width varies most.\
+⍝ The title comes last because it is the column whose width varies most.
+⍝ The labels of an issue are a vector of label names; `JoinLabelNames` turns them into one string.\
 ⍝ `i` is a namespace: this function assigns the index of every column to it, so callers can address a column by name,
 ⍝ as in `r[;i.assignees]`.
  r←↑list.(number labels user.login created_at comments assignees title)
  i.(number labels creator created_at comments assignees title)←⍳7
- r[;i.labels]←{0=≢⍵:⍵ ⋄ ⊃{⍺,',',⍵}/⍵.name}¨r[;i.labels]         ⍝ Convert lables
+ r[;i.labels]←{0=≢⍵:⍵ ⋄ ⍵.name}¨r[;i.labels]                    ⍝ A vector of label names per issue
  r[;i.created_at]←{⍵[(⍳10)]}¨r[;i.created_at]                   ⍝ Convert the date to YYYY-MM-DD
  r[;i.assignees]←{0=≢⍵:⍵ ⋄ 1=≢⍵:⊃⍵ ⋄ ⊃{⍺,',',⍵}/⍵}¨{2::'' ⋄ ⍵.login}¨r[;i.assignees]
  r[⍸r[;i.comments]=0;i.comments]←⊂''                            ⍝ Replace 0 by ''
- r←({⍵,[0.5]'-'⍴⍨¨≢¨⍵}'No.' 'Label(s)' 'Creator' 'Created at' '≢⍝' 'Assignees' 'Title')⍪r
+ r←({⍵,[0.5]'-'⍴⍨¨≢¨⍵}'No.' 'Label(s)' 'Creator' 'Created' '#⍝'(,'@')'Title')⍪r
 ⍝Done

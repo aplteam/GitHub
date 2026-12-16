@@ -1,19 +1,46 @@
- filename←ReportAllIssues_CreateHTML(data ns i);md;parms;html;ns2;ind;title;mat;colHeaders
+ filename←ReportAllIssues_CreateHTML(data ns i);md;parms;html;ns2;ind;title;mat;colHeaders;tableHeaders;labelHeaders;buff;labels;counts;keep
+⍝ Creates the HTML report from `data`, which alternates "*** repo ***" and the issue matrix of that repo,
+⍝ and returns the name of the file. `i` holds the column indices of the issue matrices.\
+⍝ Every repo gets a table of its issues and, unless `ns.nolabels` is 1, a table of its labels.
+⍝ A table of issues leaves out the columns for labels, comments and assignees when no issue in it has any.
+ colHeaders←(2⊃data)[1;]
+ colHeaders[i.labels]←⊂'#L'                 ⍝ The column shows the number of labels
+ tableHeaders←colHeaders
+ tableHeaders[i.(labels comments)]←tableHeaders[i.(labels comments)],¨':'  ⍝ Right-aligned; MarkAPL drops the ":"
+ labelHeaders←'Label' 'Count' 'Issues'
  md←''
  md,←⊂'# Report for all issues over all repos for ',ns.owner
  :If 0<≢ns.assignees
      md,←''('Filtered by assignees = ',ns.assignees)
  :EndIf
+ md,←ns.nolabels ReportAllIssues_Legend colHeaders labelHeaders i
  :For ind :In {⍵/⍨(≢⍵)⍴1 0}⍳≢data
      (title mat)←data[ind+0 1]
-     colHeaders←mat[1;]
      mat←2↓mat
-     mat←EscapeTagsForMarkAPL¨mat                ⍝ A title such as "<title>" must show as text
      :If 0<≢mat
+         labels←mat[;i.labels]
+         counts←≢¨labels
+         mat[;i.labels]←counts
+         mat[⍸0=counts;i.labels]←⊂''        ⍝ Replace 0 by ''
+         keep←(≢tableHeaders)⍴1
+         keep[i.labels]←0<+/counts
+         keep[i.comments]←0<+/≢¨mat[;i.comments]    ⍝ No comments is '' rather than 0
+         keep[i.assignees]←0<+/≢¨mat[;i.assignees]
+         mat←EscapeTagsForMarkAPL¨keep/mat
          md,←⊂''
          md,←⊂'## ',(4↓¯4↓title),' (',(⍕≢mat),')'
          md,←⊂''
-         md,←colHeaders MarkAPL.Matrix2MarkdownTable mat
+         buff←(keep/tableHeaders)MarkAPL.Matrix2MarkdownTable mat
+         (1⊃buff),←'{.wrap_last_only}'
+         md,←buff
+         :If ~ns.nolabels
+         :AndIf 0<+/counts
+             md,←'' '### Labels' ''
+             buff←EscapeTagsForMarkAPL¨mat[;i.number]ReportAllIssues_LabelSummary labels
+             buff←labelHeaders MarkAPL.Matrix2MarkdownTable buff
+             (1⊃buff),←'{.wrap_last_only}'
+             md,←buff
+         :EndIf
      :EndIf
  :EndFor
  parms←MarkAPL.CreateParms
@@ -22,6 +49,7 @@
  parms.cssURL←MarkAPL.##.TatinVars.GetFullPath2AssetsFolder
  parms.title←'All issues for ',ns.owner
  parms.verbose←0
+ parms.width←(⍕⊃ns.width),'%'            ⍝ MarkAPL takes a number as px, text as it is
  (html ns2)←parms MarkAPL.Markdown2HTML md
  filename←ns.filename
 ⍝Done

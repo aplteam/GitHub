@@ -106,6 +106,8 @@
          parms.filename←'.html'FilesAndDirs.GetTempFilename2'ReportIssues'
      :EndIf
      parms.raw←0 Args.Switch'raw'
+     parms.nolabels←0 Args.Switch'nolabels'
+     parms.width←90 Args.Switch'width'      ⍝ Percent of the browser window
      r←ReportAllIssues parms
  :Case ⎕C'CreateRelease'
      parms←CreateRelease''Args.Switch'source'

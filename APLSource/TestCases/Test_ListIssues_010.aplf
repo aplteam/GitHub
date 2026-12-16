@@ -1,4 +1,4 @@
- R←Test_ListIssues_010(stopFlag batchFlag);⎕TRAP;rc;msg;stop;data1;data2;data3;data4;data5;col
+ R←Test_ListIssues_010(stopFlag batchFlag);⎕TRAP;rc;msg;stop;data1;data2;data3;data4;data5;col;i
 ⍝ Exercise ]GitHub.ListIssues with -verbose and -assignees=
  ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
  R←T._Failed
@@ -6,7 +6,9 @@
  stop←0
  (rc msg data1)←stop UCMD'ListIssues ''aplteam'' ''TestRepo'' -verbose'
  →T.PassesIf rc=0
- col←data1[1;]⍳⊂'Assignees'
+ i←⎕NS''                           ⍝ The collector assigns the column indices to `i`
+ {}i ##.GitHub.ListIssues_CollectData_Verbose,∆Issue 1 'Any issue'⍬⍬
+ col←i.assignees
 
  (rc msg data2)←stop UCMD'ListIssues ''aplteam'' ''TestRepo'' -verbose -assignees=aplteam'
  →T.PassesIf rc=0

@@ -1,0 +1,30 @@
+ R←Test_ReportAllIssues_010(stopFlag batchFlag);⎕TRAP;i;issue;matA;matB;ns;filename;html
+⍝ An issue table in the HTML report leaves out #L, #⍝ and @ when no issue of that repo has a label, comment or assignee.
+⍝ Made-up data is passed to ReportAllIssues_CreateHTML, so nothing is fetched from GitHub.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ i←⎕NS''
+ matA←i ##.GitHub.ListIssues_CollectData_Verbose(∆Issue 2 'Two'⍬⍬)(∆Issue 1 'One'⍬⍬)
+ issue←∆Issue 4 'Four'(,⊂'bug')(,⊂'doe')
+ issue.comments←2
+ matB←i ##.GitHub.ListIssues_CollectData_Verbose issue(∆Issue 3 'Three'⍬⍬)
+ ns←⎕NS''
+ ns.owner←'doe'
+ ns.assignees←''
+ ns.nolabels←0
+ ns.width←90
+ ns.filename←'.html'##.GitHub.FilesAndDirs.GetTempFilename2'Test_ReportAllIssues_010'
+
+ filename←##.GitHub.ReportAllIssues_CreateHTML('*** RepoA ***'matA'*** RepoB ***'matB)ns i
+ html←⊃⎕NGET filename
+ →T.GoToTidyUp 1≠+/'>#L</th>'⍷html          ⍝ Only RepoB's table has the column
+ →T.GoToTidyUp 1≠+/'>#⍝</th>'⍷html
+ →T.GoToTidyUp 1≠+/'>@</th>'⍷html
+ →T.GoToTidyUp 2≠+/'>Title</th>'⍷html       ⍝ Both tables are there
+
+ R←T._OK
+
+∆TidyUp:
+ {}##.GitHub.FilesAndDirs.DeleteFile ns.filename
+⍝Done

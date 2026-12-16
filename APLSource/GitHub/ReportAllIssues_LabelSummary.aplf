@@ -1,0 +1,12 @@
+ r←numbers ReportAllIssues_LabelSummary labels;names;issues;counts;order
+⍝ Returns a matrix with one row per label: its name, the number of issues carrying it, and their numbers.
+⍝ `labels` holds a vector of label names per issue, `numbers` the issue numbers in the same order.
+⍝ The most frequent label comes first; labels that are equally frequent are sorted by name.
+ names←∪⊃,/,¨labels
+ issues←{numbers/⍨(⊂⍵)∘∊¨labels}¨names
+ counts←≢¨issues
+ order←⍋names
+ order←order[⍒counts[order]]                ⍝ ⍒ is stable, so equal counts keep the order by name
+ issues←{⊃{⍺,', ',⍵}/⍕¨⍵}¨issues          ⍝ "4, 3, 1"
+ r←⍉↑(names[order])(counts[order])(issues[order])
+⍝Done

@@ -1,17 +1,20 @@
- R←Test_ReportAllIssues_004(stopFlag batchFlag);⎕TRAP;data;mat;ns;filename;html
+ R←Test_ReportAllIssues_004(stopFlag batchFlag);⎕TRAP;list;i;mat;ns;filename;html
 ⍝ The HTML report says which assignees it was filtered by, and counts the issues per repo.
 ⍝ Made-up data is passed to ReportAllIssues_CreateHTML, so nothing is fetched from GitHub.
  ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
  R←T._Failed
 
- mat←({⍵,[0.5]'-'⍴⍨¨≢¨⍵}'No.' 'Title' 'Assignees')⍪2 3⍴1 'First issue' 'doe' 2 'Second issue' 'doe,smith'
- data←'*** FooRepo ***'mat
+ list←(∆Issue 2 'Second issue'(,⊂'bug')('doe' 'smith'))(∆Issue 1 'First issue'⍬(,⊂'doe'))
+ i←⎕NS''
+ mat←i ##.GitHub.ListIssues_CollectData_Verbose list
  ns←⎕NS''
  ns.owner←'aplteam'
  ns.assignees←'doe'
+ ns.nolabels←0
+ ns.width←90
  ns.filename←'.html'##.GitHub.FilesAndDirs.GetTempFilename2'Test_ReportAllIssues_004'
 
- filename←##.GitHub.ReportAllIssues_CreateHTML data ns ⍬
+ filename←##.GitHub.ReportAllIssues_CreateHTML('*** FooRepo ***'mat)ns i
  →T.GoToTidyUp~⎕NEXISTS filename
  html←⊃⎕NGET filename
  →T.GoToTidyUp~∨/'Filtered by assignees = doe'⍷html

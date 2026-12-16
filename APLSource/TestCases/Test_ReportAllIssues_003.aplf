@@ -1,4 +1,4 @@
- R←Test_ReportAllIssues_003(stopFlag batchFlag);⎕TRAP;stop;rc;msg;data;cfgFilename;col
+ R←Test_ReportAllIssues_003(stopFlag batchFlag);⎕TRAP;stop;rc;msg;data;cfgFilename;col;i
 ⍝ Exercise ]GitHub.ReportAllIssues with -assignees= and -raw
  ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
  R←T._Failed
@@ -11,7 +11,9 @@
  (rc msg data)←stop UCMD'ReportAllIssues -assignees=aplteam -raw'
  →T.GoToTidyUp rc≠0
  data←((≢data)⍴0 1)/,data
- col←(1⌷⊃data)⍳⊂'Assignees'
+ i←⎕NS''                           ⍝ The collector assigns the column indices to `i`
+ {}i ##.GitHub.ListIssues_CollectData_Verbose,∆Issue 1 'Any issue'⍬⍬
+ col←i.assignees
  data←↑,[1]/2↓¨data
  →T.GoToTidyUp~0∧.<≢¨data[;col]
 

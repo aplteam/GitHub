@@ -1,0 +1,8 @@
+ r←i JoinLabelNames mat
+⍝ Returns `mat` with the label names of every issue joined into one comma-separated string.
+⍝ `mat` is a result of `ListIssues_CollectData_Verbose`, with its two header lines; `i` holds its column indices.
+ r←mat
+ :If 2<≢r
+     r[2↓⍳≢r;i.labels]←{0=≢⍵:⍵ ⋄ ⊃{⍺,',',⍵}/⍵}¨2↓r[;i.labels]
+ :EndIf
+⍝Done

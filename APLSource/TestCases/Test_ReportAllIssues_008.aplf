@@ -1,0 +1,35 @@
+ R←Test_ReportAllIssues_008(stopFlag batchFlag);⎕TRAP;list;i;mat;ns;filename;html
+⍝ The HTML report of ReportAllIssues has a legend and a table of labels per repo, but no such table with -nolabels.
+⍝ Made-up data is passed to ReportAllIssues_CreateHTML, so nothing is fetched from GitHub.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ list←(∆Issue 3 'Third issue'('doc' 'bug')⍬)(∆Issue 2 'Second issue'(,⊂'bug')⍬)(∆Issue 1 'First issue'⍬⍬)
+ i←⎕NS''
+ mat←i ##.GitHub.ListIssues_CollectData_Verbose list
+ ns←⎕NS''
+ ns.owner←'doe'
+ ns.assignees←''
+ ns.nolabels←0
+ ns.width←90
+ ns.filename←'.html'##.GitHub.FilesAndDirs.GetTempFilename2'Test_ReportAllIssues_008'
+
+ filename←##.GitHub.ReportAllIssues_CreateHTML('*** FooRepo ***'mat)ns i
+ html←⊃⎕NGET filename
+ →T.GoToTidyUp~∨/'Number of labels the issue carries'⍷html     ⍝ The legend
+ →T.GoToTidyUp~∨/'Number of issues carrying the label'⍷html    ⍝ The legend of the label tables
+ →T.GoToTidyUp~∨/'<td>bug</td>'⍷html
+ →T.GoToTidyUp~∨/'<td>3, 2</td>'⍷html                        ⍝ The issues that carry "bug"
+
+ ns.nolabels←1
+ filename←##.GitHub.ReportAllIssues_CreateHTML('*** FooRepo ***'mat)ns i
+ html←⊃⎕NGET filename
+ →T.GoToTidyUp~∨/'Number of labels the issue carries'⍷html
+ →T.GoToTidyUp∨/'Number of issues carrying the label'⍷html
+ →T.GoToTidyUp∨/'<td>bug</td>'⍷html
+
+ R←T._OK
+
+∆TidyUp:
+ {}##.GitHub.FilesAndDirs.DeleteFile ns.filename
+⍝Done

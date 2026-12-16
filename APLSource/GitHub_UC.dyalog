@@ -34,7 +34,7 @@
      
       c←⎕NS ⍬
       c.(Group Name)←'GitHub' 'ReportAllIssues'
-      c.Parse←'1s -assignees= -raw -filename='
+      c.Parse←'1s -assignees= -raw -filename= -nolabels -width='
       c.Desc←'Reports all issues for all repos for a given owner'
       r,←c
      

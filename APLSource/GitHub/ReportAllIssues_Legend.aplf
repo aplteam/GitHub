@@ -1,0 +1,21 @@
+ md←nolabels ReportAllIssues_Legend(colHeaders labelHeaders i);meaning
+⍝ Returns the Markdown of the legend: what every column of an issue table means and, unless `nolabels` is 1,
+⍝ what every column of a label table means.\
+⍝ `colHeaders` are the column titles of an issue table, `i` holds their indices; `labelHeaders` are the column
+⍝ titles of a label table.
+ meaning←(≢colHeaders)⍴⊂''
+ meaning[i.number]←⊂'Issue number'
+ meaning[i.labels]←⊂'Number of labels the issue carries; left out when no issue of the repo has a label'
+ meaning[i.creator]←⊂'GitHub login of whoever opened the issue'
+ meaning[i.created_at]←⊂'Date the issue was opened'
+ meaning[i.comments]←⊂'Number of comments; left out when no issue of the repo has a comment'
+ meaning[i.assignees]←⊂'GitHub login(s) of the assignee(s); left out when no issue of the repo has an assignee'
+ meaning[i.title]←⊂'Title of the issue'
+ md←'' '## Legend' '' '### Issue tables' ''
+ md,←'Column' 'Meaning'MarkAPL.Matrix2MarkdownTable⍉↑colHeaders meaning
+ :If ~nolabels
+     md,←'' '### Label tables' ''
+     meaning←'Name of the label' 'Number of issues carrying the label' 'Numbers of those issues'
+     md,←'Column' 'Meaning'MarkAPL.Matrix2MarkdownTable⍉↑labelHeaders meaning
+ :EndIf
+⍝Done

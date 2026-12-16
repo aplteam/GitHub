@@ -27,6 +27,7 @@
          :If 0<≢ns.assignees
              r←(1 1,ns.assignees IsAssignedTo 2↓r[;i.assignees])⌿r
          :EndIf
+         r←i JoinLabelNames r
      :Else
          r←↑list.(number title)
          r←({⍵,[0.5]'-'⍴⍨¨≢¨⍵}'No.' 'Title')⍪r

@@ -1,7 +1,7 @@
  r←i ListIssues_CollectData_HTML list;isNull
 ⍝ ⍺ is an index namespace for "list"
  r←↑list.(number title labels user.login body created_at comments assignees updated_at html_url)
- i.(number title labels user body created_at comments assignees updated_at html_url)←⍳10
+ i.(number title labels creator body created_at comments assignees updated_at html_url)←⍳10
  r[;i.labels]←{0=≢⍵:⍵ ⋄ ⊃{⍺,',',⍵}/⍵.name}¨r[;i.labels]         ⍝ Convert lables
  isNull←(⊂' null ')≡¨⍕¨list.body
  :If ∨/isNull

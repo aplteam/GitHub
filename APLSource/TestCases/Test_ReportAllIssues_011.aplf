@@ -1,0 +1,33 @@
+ R←Test_ReportAllIssues_011(stopFlag batchFlag);⎕TRAP;i;mat;ns;filename;html;msg;qdmx
+⍝ ReportAllIssues sets the page width as a percentage of the window and refuses one outside 10 to 100.
+⍝ Made-up data is passed to ReportAllIssues_CreateHTML; the refused widths are caught before GitHub is asked.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ i←⎕NS''
+ mat←i ##.GitHub.ListIssues_CollectData_Verbose,∆Issue 1 'One'⍬⍬
+ ns←⎕NS''
+ ns.(owner assignees nolabels raw)←'doe' '' 0 0
+ ns.width←,75                       ⍝ The user command framework delivers a vector
+ ns.filename←'.html'##.GitHub.FilesAndDirs.GetTempFilename2'Test_ReportAllIssues_011'
+
+ filename←##.GitHub.ReportAllIssues_CreateHTML('*** FooRepo ***'mat)ns i
+ html←⊃⎕NGET filename
+ →T.GoToTidyUp~∨/'max-width:75%'⍷html
+
+ :For ns.width :In 9 101 50.5(50 60)
+     msg←''
+     :Trap 11                       ⍝ Not gated on stopFlag: catching this IS the test
+         {}##.GitHub.ReportAllIssues ns
+     :Else
+         qdmx←⎕DMX
+         msg←qdmx.EM
+     :EndTrap
+     →T.GoToTidyUp'-width= must be an integer from 10 to 100'≢msg
+ :EndFor
+
+ R←T._OK
+
+∆TidyUp:
+ {}##.GitHub.FilesAndDirs.DeleteFile ns.filename
+⍝Done
