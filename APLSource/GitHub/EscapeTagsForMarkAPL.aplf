@@ -1,0 +1,10 @@
+ r←EscapeTagsForMarkAPL cell
+⍝ Returns `cell` with every "<" and ">" escaped as "\<" and "\>", so that MarkAPL shows them as text.
+⍝ MarkAPL passes on anything that looks like an HTML tag, and an issue title such as "doesn't use <title>" then
+⍝ hides the rest of the page in the browser. Code spans are left alone: MarkAPL escapes everything inside them.\
+⍝ Anything that is not text, such as an issue number, is returned unchanged.
+ r←cell
+ :If APLTreeUtils2.IsChar cell
+     r←'`[^`]+`' '<' '>'⎕R'&' '\\<' '\\>'⊣cell
+ :EndIf
+⍝Done

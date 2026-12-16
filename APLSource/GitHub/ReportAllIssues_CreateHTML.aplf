@@ -8,6 +8,7 @@
      (title mat)←data[ind+0 1]
      colHeaders←mat[1;]
      mat←2↓mat
+     mat←EscapeTagsForMarkAPL¨mat                ⍝ A title such as "<title>" must show as text
      :If 0<≢mat
          md,←⊂''
          md,←⊂'## ',(4↓¯4↓title),' (',(⍕≢mat),')'

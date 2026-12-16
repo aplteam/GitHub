@@ -5,7 +5,7 @@
  :For row :In ↓data
      md,←⊂'## Issue number #',⍕i.number⊃row
      md,←⊂''
-     md,←⊂i.title⊃row
+     md,←⊂EscapeTagsForMarkAPL i.title⊃row
      md,←⊂''
      md,←⊂(ns.collapse/'!> '),'### Details'
      md,←⊂(ns.collapse/'=> '),'| Created by | ',i.creator⊃row

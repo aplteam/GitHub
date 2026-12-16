@@ -1,0 +1,28 @@
+ R←Test_ListIssues_021(stopFlag batchFlag);⎕TRAP;json;list;i;data;ns;filename;html
+⍝ An issue title containing an HTML tag such as <title> is shown as text in the HTML created by ListIssues -html.
+⍝ The tag used to reach the page unescaped, and the browser then showed nothing after it (dyalog/ride issue #589).
+⍝ Made-up data is passed to ListIssues_CreateHTML, so nothing is fetched from GitHub.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ json←'{number: 589, title: "3500⌶ doesn''t use <html><head><title> as window caption", labels: [{name: "enhancement"}],'
+ json,←'user: {login: "doe"}, body: "Some text", created_at: "2020-07-14T10:00:00Z", comments: 0,'
+ json,←'assignees: [], updated_at: "2020-07-15T10:00:00Z", html_url: "https://github.com/doe/FooRepo/issues/589"}'
+ list←,⎕JSON⍠('Dialect' 'JSON5')⊢json
+ i←⎕NS''
+ data←i ##.GitHub.ListIssues_CollectData_HTML list
+ ns←⎕NS''
+ ns.(owner repo collapse)←'doe' 'FooRepo' 0
+ ns.filename←'.html'##.GitHub.FilesAndDirs.GetTempFilename2'Test_ListIssues_021'
+
+ filename←##.GitHub.ListIssues_CreateHTML data ns i
+ →T.GoToTidyUp~⎕NEXISTS filename
+ html←⊃⎕NGET filename
+ →T.GoToTidyUp~∨/'doesn''t use &lt;html&gt;&lt;head&gt;&lt;title&gt; as window caption'⍷html
+ →T.GoToTidyUp 1≠+/'<title>'⍷html          ⍝ Only the one in the head of the page
+
+ R←T._OK
+
+∆TidyUp:
+ {}##.GitHub.FilesAndDirs.DeleteFile ns.filename
+⍝Done

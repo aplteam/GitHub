@@ -1,4 +1,6 @@
 (
+ '* 1.2.0 ⋄ 2026-12-15'
+ '  * `]ReportAllIssues` and `]ListIssues -html`: an issue title with something that looks like an HTML tag, such as `<title>`, no longer hides the rest of the report'
  '* 1.1.0 ⋄ 2026-12-14'
  '  * `]CreateRelease` can now extract information from a non-package project as well.'
  '  * By default, `]CreateRelease` now opens an edit window with the command it created. '
