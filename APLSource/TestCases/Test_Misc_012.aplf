@@ -24,6 +24,7 @@
  →T.PassesIf 1=parms.tatinPackage
  →T.PassesIf 0=≢parms.assets
  →T.PassesIf'To be consumed as a Tatin package, see https://tatin.dev'≡⊃⌽parms.body
+ →T.PassesIf{0=≢⍵:1 ⋄ 0=≢'release notes'⎕S 0⊢⍵}parms.missing
  ⍝ The indentation History carries must be gone, or Markdown sees a code block:
  →T.PassesIf'* '≡2↑⊃parms.body
  ⍝ …and the user commands in it must be marked up as code. What the notes say depends on
